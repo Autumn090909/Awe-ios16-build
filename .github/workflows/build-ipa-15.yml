@@ -13,17 +13,20 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 75
     env:
-      SRC_ZIP: https://aka.doubaocdn.com/s/zndkaaiAYn
       TAG: ios16-15
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
-      - name: 取源码
+      - name: 取源码地址并下载
         id: src
         continue-on-error: true
         run: |
           set -x
-          curl -sSLk --retry 2 --max-time 150 -o "$RUNNER_TEMP/src.zip" "$SRC_ZIP" || true
+          url=$(gh api "repos/${{ github.repository }}/contents/src.txt" -H "Accept: application/vnd.github.raw" | tr -d '\r\n ')
+          echo "url=$url"
+          curl -sSLk --retry 2 --max-time 150 -o "$RUNNER_TEMP/src.zip" "$url" || true
           if [ ! -s "$RUNNER_TEMP/src.zip" ] || [ "$(head -c 2 "$RUNNER_TEMP/src.zip")" != "PK" ]; then
-            curl -sSLk --tlsv1.2 --retry 2 --max-time 150 -o "$RUNNER_TEMP/src.zip" "$SRC_ZIP" || true
+            curl -sSLk --tlsv1.2 --retry 2 --max-time 150 -o "$RUNNER_TEMP/src.zip" "$url" || true
           fi
           ls -l "$RUNNER_TEMP/src.zip"
           unzip -q -o "$RUNNER_TEMP/src.zip" -d "$RUNNER_TEMP"
@@ -58,9 +61,6 @@ jobs:
 
       - name: 发到 Release（不管成没成，日志都传）
         if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
         run: |
           cd "$RUNNER_TEMP" || exit 0
           printf 'src=%s\nxcode=%s\nbrew=%s\nbuild=%s\n' "${{ steps.src.outcome }}" "${{ steps.xcode.outcome }}" "${{ steps.brew.outcome }}" "${{ steps.build.outcome }}" > status.txt
