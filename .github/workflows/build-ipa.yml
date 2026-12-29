@@ -13,7 +13,7 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 75
     env:
-      SRC_ZIP: https://aka.doubaocdn.com/s/lLVQpx8Syr
+      SRC_ZIP: https://aka.doubaocdn.com/s/c1qgx0c752
       TAG: ios16-latest
     steps:
       - name: 取源码
@@ -55,7 +55,7 @@ jobs:
           set +e
           ./scripts/build-ipa.sh > "$RUNNER_TEMP/build.log" 2>&1
           echo "build exit code: $?" | tee -a "$RUNNER_TEMP/build.log"
-          grep -n "error: " "$RUNNER_TEMP/build.log" | head -80 > "$RUNNER_TEMP/errors.txt" 2>/dev/null
+          grep -n "error: " "$RUNNER_TEMP/build.log" | head -120 > "$RUNNER_TEMP/errors.txt" 2>/dev/null
           ls -la build 2>/dev/null
           exit 0
 
