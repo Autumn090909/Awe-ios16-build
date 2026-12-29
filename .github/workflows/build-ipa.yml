@@ -13,7 +13,7 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 75
     env:
-      SRC_ZIP: https://aka.doubaocdn.com/s/eELj2cFuGr
+      SRC_ZIP: https://aka.doubaocdn.com/s/zndkaaiAYn
       TAG: ios16-latest
     steps:
       - name: 取源码
@@ -24,9 +24,6 @@ jobs:
           curl -sSLk --retry 2 --max-time 150 -o "$RUNNER_TEMP/src.zip" "$SRC_ZIP" || true
           if [ ! -s "$RUNNER_TEMP/src.zip" ] || [ "$(head -c 2 "$RUNNER_TEMP/src.zip")" != "PK" ]; then
             curl -sSLk --tlsv1.2 --retry 2 --max-time 150 -o "$RUNNER_TEMP/src.zip" "$SRC_ZIP" || true
-          fi
-          if [ ! -s "$RUNNER_TEMP/src.zip" ] || [ "$(head -c 2 "$RUNNER_TEMP/src.zip")" != "PK" ]; then
-            curl -sSLk -v --max-time 150 -o "$RUNNER_TEMP/src.zip" "$SRC_ZIP" > "$RUNNER_TEMP/curl.log" 2>&1 || true
           fi
           ls -l "$RUNNER_TEMP/src.zip"
           unzip -q -o "$RUNNER_TEMP/src.zip" -d "$RUNNER_TEMP"
